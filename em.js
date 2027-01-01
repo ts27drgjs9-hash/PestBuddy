@@ -4,7 +4,7 @@ document.querySelectorAll('[data-em]').forEach(function(a){a.setAttribute('href'
 document.querySelectorAll('[data-emt]').forEach(function(s){s.textContent=em(s.getAttribute('data-emt'))});
 
 /* Paste your Web3Forms access key between the quotes below (the same key works on every site). */
-var FORM_KEY = 'PASTE_WEB3FORMS_ACCESS_KEY';
+var FORM_KEY = 'd93ed5fa-c3e8-4cdb-b6fa-906e7ef7a6a4';
 /* Quote forms send through Web3Forms (api.web3forms.com) in the background, so the
    visitor never leaves the page. Enquiries go to the inbox that owns FORM_KEY.
    Until a key is pasted, or if a send fails, the visitor stays on the page: with no key
