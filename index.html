@@ -467,7 +467,7 @@ h2{margin-bottom:8px}
     <p class="lead" style="text-align:center;margin:0 auto">Tell us the pest and suburb. We reply with a price, usually within the hour in business hours.</p>
     <form class="quote" id="quoteForm">
       <label for="pest">Pest or service</label>
-      <select id="pest" required>
+      <select id="pest" name="service" required>
         <option value="">Choose a pest or service</option>
         <option>Termite Control</option><option>Rodent Control</option><option>Rat Removal</option>
         <option>Possum Removal</option><option>Cockroach Control</option><option>Spider Control</option>
@@ -480,16 +480,17 @@ h2{margin-bottom:8px}
         <option>Not sure, need advice</option>
       </select>
       <div class="row">
-        <div><label for="suburb">Suburb or postcode</label><input id="suburb" type="text" required></div>
-        <div><label for="name">Your name</label><input id="name" type="text" required></div>
+        <div><label for="suburb">Suburb or postcode</label><input id="suburb" name="suburb" type="text" required></div>
+        <div><label for="name">Your name</label><input id="name" name="name" type="text" required></div>
       </div>
       <div class="row">
-        <div><label for="phone">Phone</label><input id="phone" type="tel" required></div>
-        <div><label for="email">Email</label><input id="email" type="email"></div>
+        <div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" required></div>
+        <div><label for="email">Email</label><input id="email" name="email" type="email"></div>
       </div>
       <label for="notes">What have you noticed? (optional)</label>
-      <textarea id="notes" rows="3"></textarea>
+      <textarea id="notes" name="notes" rows="3"></textarea>
       <button class="btn" type="submit">Get my quote</button>
+      <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
       <p id="formStatus" role="status" style="margin:14px 0 0;color:var(--muted);font-size:.95rem"></p>
       <div class="reassure"><span>Reply within business hours</span><span>Written quote before work</span><span>Your details stay with us</span></div>
     </form>
@@ -710,15 +711,56 @@ h2{margin-bottom:8px}
 (function () {
   var form = document.getElementById('quoteForm');
   if (!form) return;
+  // Quote form sends through Web3Forms, which emails the enquiry to the inbox that owns FORM_KEY.
+  var FORM_KEY = 'PASTE_WEB3FORMS_ACCESS_KEY';
+  var sending = false;
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (sending) { return; }
     if (!form.checkValidity()) { form.reportValidity(); return; }
     function v(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
-    var body = 'Pest or service: ' + v('pest') + '\nSuburb or postcode: ' + v('suburb') + '\nName: ' + v('name') +
-      '\nPhone: ' + v('phone') + '\nEmail: ' + v('email') + '\n\nWhat have you noticed?\n' + v('notes');
-    var url = 'mailto:info@pestbuddy.com.au?subject=' + encodeURIComponent('Quote request from website') + '&body=' + encodeURIComponent(body);
-    document.getElementById('formStatus').textContent = 'Your email app should open with your enquiry ready. Press send there to complete it. If nothing opens, email info@pestbuddy.com.au directly.';
-    window.location.href = url;
+    var hp = form.querySelector('[name="botcheck"]');
+    if (hp && hp.checked) { return; }
+    var status = document.getElementById('formStatus');
+    var button = form.querySelector('button[type="submit"]');
+    if (!FORM_KEY || FORM_KEY.indexOf('PASTE_') === 0) {
+      // No key yet: open the email app as before. No conversion is counted.
+      var body = 'Pest or service: ' + v('pest') + '\nSuburb or postcode: ' + v('suburb') + '\nName: ' + v('name') +
+        '\nPhone: ' + v('phone') + '\nEmail: ' + v('email') + '\n\nWhat have you noticed?\n' + v('notes');
+      status.textContent = 'Your email app should open with your enquiry ready. Press send there to complete it. If nothing opens, email info@pestbuddy.com.au directly.';
+      window.location.href = 'mailto:info@pestbuddy.com.au?subject=' + encodeURIComponent('Quote request from website') + '&body=' + encodeURIComponent(body);
+      return;
+    }
+    var fields = {
+      access_key: FORM_KEY,
+      subject: 'Quote request from the Pest Buddy website',
+      from_name: 'Pest Buddy website',
+      service: v('pest'), suburb: v('suburb'), name: v('name'), phone: v('phone'), page: location.pathname
+    };
+    if (v('email')) { fields.email = v('email'); }
+    if (v('notes')) { fields.notes = v('notes'); }
+    sending = true;
+    if (button) { button.disabled = true; }
+    status.textContent = 'Sending your enquiry...';
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(fields)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || j.success === false) { throw new Error('send failed'); }
+      });
+    }).then(function () {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'quote_form_submit', page_path: location.pathname });
+      form.reset();
+      status.textContent = 'Thanks, your enquiry has been sent. We will reply with your written quote, usually within business hours.';
+    }).catch(function () {
+      status.textContent = 'We could not send your enquiry. Please email info@pestbuddy.com.au directly.';
+    }).then(function () {
+      sending = false;
+      if (button) { button.disabled = false; }
+    });
   });
   var marks = document.querySelectorAll('.p2r'), reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function play() { marks.forEach(function (m) { m.classList.remove('run'); void m.offsetWidth; m.classList.add('run'); }); }
