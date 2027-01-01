@@ -604,6 +604,6 @@ footer{padding:36px 0 20px}
 <script>
 (function(){var m=document.querySelector('main');if(!m)return;var S=[].slice.call(m.children).filter(function(e){return e.tagName==='SECTION'});if(!S.length)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var st=S.map(function(){return{en:0,rc:0}}),vh=innerHeight,run=false,last=0;function clamp(t){return t<0?0:t>1?1:t}function smooth(t){t=clamp(t);return t*t*(3-2*t)}function fit(){vh=innerHeight;S.forEach(function(s){var h=s.offsetHeight;s.classList.add('fits');s.style.top=(h<=vh?0:vh-h)+'px'})}function frame(now){var dt=last?Math.min((now-last)/1000,.05):.016;last=now;var k=1-Math.exp(-dt*12);var tops=S.map(function(s){return s.getBoundingClientRect().top});var busy=false;S.forEach(function(s,i){var t=st[i];var ten=i===0?1:smooth((vh-tops[i])/vh);var trc=i+1<S.length?smooth((vh-tops[i+1])/vh):0;t.en+=(ten-t.en)*k;t.rc+=(trc-t.rc)*k;if(Math.abs(ten-t.en)>.0005||Math.abs(trc-t.rc)>.0005)busy=true;var e=1-t.en,r=t.rc;s.style.transform='perspective(1600px) translate3d(0,'+Math.round(e*vh*.06)+'px,'+Math.round(-r*160)+'px) scale('+(1-r*.04).toFixed(3)+')'});if(busy)requestAnimationFrame(frame);else{run=false;last=0}}function kick(){if(!run){run=true;last=0;requestAnimationFrame(frame)}}addEventListener('scroll',kick,{passive:true});addEventListener('resize',function(){vh=innerHeight;fit();kick()});fit();kick()})();
 </script>
-<script src="em.js?v=3"></script>
+<script src="em.js?v=5"></script>
 </body>
 </html>
