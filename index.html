@@ -711,49 +711,11 @@ h2{margin-bottom:8px}
 (function () {
   var form = document.getElementById('quoteForm');
   if (!form) return;
-  // Quote form sends through FormSubmit. Addresses are encoded; em() (in em.js) decodes them.
+  // Quote form posts to FormSubmit (quoteForms is in em.js). Addresses are encoded.
   function dec(s) { return atob(s).split('').reverse().join(''); }
   var TO = dec('bW9jLm9vaGF5QG5haGt6b29tZWs=');
-  var MAIL = dec('dWEubW9jLnlkZHVidHNlcEBvZm5p');
-  var sending = false;
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (sending) { return; }
-    if (!form.checkValidity()) { form.reportValidity(); return; }
-    function v(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
-    var hp = form.querySelector('[name="_honey"]');
-    if (hp && hp.value) { return; }
-    var status = document.getElementById('formStatus');
-    var button = form.querySelector('button[type="submit"]');
-    var fields = {
-      _subject: 'New quote request from Pest Buddy', _template: 'table', _captcha: 'false',
-      service: v('pest'), suburb: v('suburb'), name: v('name'), phone: v('phone'), page: location.pathname
-    };
-    if (v('email')) { fields.email = v('email'); fields._replyto = v('email'); }
-    if (v('notes')) { fields.notes = v('notes'); }
-    sending = true;
-    if (button) { button.disabled = true; }
-    status.textContent = 'Sending your enquiry...';
-    fetch('https://formsubmit.co/ajax/' + TO, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(fields)
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok || String(j.success) !== 'true') { throw new Error('send failed'); }
-      });
-    }).then(function () {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ event: 'quote_form_submit', page_path: location.pathname });
-      form.reset();
-      status.textContent = 'Thanks, your enquiry has been sent. We will reply with your written quote, usually within business hours.';
-    }).catch(function () {
-      status.textContent = 'We could not send your enquiry. Please email ' + MAIL + ' directly.';
-    }).then(function () {
-      sending = false;
-      if (button) { button.disabled = false; }
-    });
-  });
+  function setup() { quoteForms([form], { to: TO, subject: 'New quote request from Pest Buddy' }); }
+  if (window.quoteForms) { setup(); } else { window.addEventListener('load', setup); }
   var marks = document.querySelectorAll('.p2r'), reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function play() { marks.forEach(function (m) { m.classList.remove('run'); void m.offsetWidth; m.classList.add('run'); }); }
   if (!reduce) {

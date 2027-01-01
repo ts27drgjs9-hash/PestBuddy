@@ -2,3 +2,54 @@
 function em(s){return atob(s).split('').reverse().join('')}
 document.querySelectorAll('[data-em]').forEach(function(a){a.setAttribute('href','mailto:'+em(a.getAttribute('data-em')))});
 document.querySelectorAll('[data-emt]').forEach(function(s){s.textContent=em(s.getAttribute('data-emt'))});
+
+/* Quote forms post to FormSubmit's standard endpoint (formsubmit.co/<address>), which
+   emails the enquiry and returns the visitor to this page with ?sent=1. The Google Ads
+   conversion (quote_form_submit) is pushed only on that return, and only when this browser
+   sent the form just before, so a plain visit to ?sent=1 counts nothing. */
+function quoteForms(forms, opts) {
+  var KEY = 'quoteSent';
+  function statusOf(form) { return form.querySelector('.form-status, .fstatus, #formStatus'); }
+  forms.forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      var hp = form.querySelector('[name="_honey"]');
+      if (hp && hp.value) { return; }
+      function hidden(n, v) {
+        var i = form.querySelector('input[type="hidden"][name="' + n + '"]');
+        if (!i) { i = document.createElement('input'); i.type = 'hidden'; i.name = n; form.appendChild(i); }
+        i.value = v;
+      }
+      hidden('_subject', opts.subject);
+      hidden('_template', 'table');
+      hidden('_captcha', 'false');
+      var spot = form.id || (form.closest('[id]') || {}).id;
+      hidden('_next', location.origin + location.pathname + '?sent=1' + (spot ? '#' + spot : ''));
+      hidden('page', location.pathname);
+      var mail = form.querySelector('[name="email"]');
+      if (mail && mail.value) { hidden('_replyto', mail.value); }
+      var st = statusOf(form);
+      if (st) { st.textContent = 'Sending your enquiry...'; }
+      var b = form.querySelector('button[type="submit"]');
+      if (b) { b.disabled = true; }
+      try { sessionStorage.setItem(KEY, '1'); } catch (x) {}
+      form.setAttribute('method', 'POST');
+      form.setAttribute('action', 'https://formsubmit.co/' + opts.to);
+      HTMLFormElement.prototype.submit.call(form);
+    });
+  });
+  if (/[?&]sent=1(&|$)/.test(location.search)) {
+    var ok = false;
+    try { ok = sessionStorage.getItem(KEY) === '1'; sessionStorage.removeItem(KEY); } catch (x) {}
+    if (ok) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'quote_form_submit', page_path: location.pathname });
+      forms.forEach(function (form) {
+        var st = statusOf(form);
+        if (st) { st.textContent = 'Thanks, your enquiry has been sent. We will reply with your written quote, usually within business hours.'; }
+      });
+    }
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (x) {}
+  }
+}
