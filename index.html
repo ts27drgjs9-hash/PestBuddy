@@ -341,7 +341,7 @@ main > section:not(.hero)::after{content:"";position:absolute;inset:0;z-index:-1
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Pest Control Melbourne | Pest Buddy | Licensed Exterminators">
 <meta name="twitter:description" content="Pest control across Melbourne by licensed exterminators, with a written quote before any work starts. Call 0489 202 200 for a free quote.">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Pest Buddy", "url": "https://pestbuddy.com.au/", "logo": "https://pestbuddy.com.au/pestbuddy-icon-192.png", "telephone": "+61489202200", "email": "info@pestbuddy.com.au", "description": "Licensed pest control across Melbourne, with a written quote before any work starts.", "serviceType": "Pest control", "areaServed": {"@type": "City", "name": "Melbourne"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Pest Buddy", "url": "https://pestbuddy.com.au/", "logo": "https://pestbuddy.com.au/pestbuddy-icon-192.png", "telephone": "+61489202200", "description": "Licensed pest control across Melbourne, with a written quote before any work starts.", "serviceType": "Pest control", "areaServed": {"@type": "City", "name": "Melbourne"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Pest Control Melbourne | Pest Buddy | Licensed Exterminators", "url": "https://pestbuddy.com.au/", "description": "Pest control across Melbourne by licensed exterminators, with a written quote before any work starts. Call 0489 202 200 for a free quote.", "inLanguage": "en-AU", "isPartOf": {"@type": "WebSite", "name": "Pest Buddy", "url": "https://pestbuddy.com.au/"}}</script>
 </head>
 <body>
@@ -387,7 +387,7 @@ main > section:not(.hero)::after{content:"";position:absolute;inset:0;z-index:-1
       </ul><p style="margin-top:10px">Starting prices. Your final price is quoted in writing before any work starts.</p></div></details>
       <details><summary>Areas</summary><div class="mnu-body"><p>We cover Melbourne wide: north, west, south east, east, inner suburbs and the Mornington Peninsula.</p><a href="index.html#areas">See the full list</a></div></details>
       <details><summary>FAQ</summary><div class="mnu-body"><p>Answers to the questions we hear most often.</p><a href="index.html#faq">Read the FAQ</a></div></details>
-      <details><summary>Contact</summary><div class="mnu-body"><p>Phone: <a href="tel:+61489202200">0489 202 200</a></p><p>Email: <a href="mailto:info@pestbuddy.com.au">info@pestbuddy.com.au</a></p><a href="index.html#contact">Request a quote</a></div></details>
+      <details><summary>Contact</summary><div class="mnu-body"><p>Phone: <a href="tel:+61489202200">0489 202 200</a></p><p>Email: <a href="#" data-em="dWEubW9jLnlkZHVidHNlcEBvZm5p"><span data-emt="dWEubW9jLnlkZHVidHNlcEBvZm5p">info [at] pestbuddy.com.au</span></a></p><a href="index.html#contact">Request a quote</a></div></details>
       <a href="tel:+61489202200">Call 0489 202 200</a>
     </nav>
   </div>
@@ -490,7 +490,7 @@ h2{margin-bottom:8px}
       <label for="notes">What have you noticed? (optional)</label>
       <textarea id="notes" name="notes" rows="3"></textarea>
       <button class="btn" type="submit">Get my quote</button>
-      <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
       <p id="formStatus" role="status" style="margin:14px 0 0;color:var(--muted);font-size:.95rem"></p>
       <div class="reassure"><span>Reply within business hours</span><span>Written quote before work</span><span>Your details stay with us</span></div>
     </form>
@@ -711,44 +711,36 @@ h2{margin-bottom:8px}
 (function () {
   var form = document.getElementById('quoteForm');
   if (!form) return;
-  // Quote form sends through Web3Forms, which emails the enquiry to the inbox that owns FORM_KEY.
-  var FORM_KEY = 'PASTE_WEB3FORMS_ACCESS_KEY';
+  // Quote form sends through FormSubmit. Addresses are encoded; em() (in em.js) decodes them.
+  function dec(s) { return atob(s).split('').reverse().join(''); }
+  var TO = dec('bW9jLm9vaGF5QG5haGt6b29tZWs=');
+  var MAIL = dec('dWEubW9jLnlkZHVidHNlcEBvZm5p');
   var sending = false;
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (sending) { return; }
     if (!form.checkValidity()) { form.reportValidity(); return; }
     function v(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
-    var hp = form.querySelector('[name="botcheck"]');
-    if (hp && hp.checked) { return; }
+    var hp = form.querySelector('[name="_honey"]');
+    if (hp && hp.value) { return; }
     var status = document.getElementById('formStatus');
     var button = form.querySelector('button[type="submit"]');
-    if (!FORM_KEY || FORM_KEY.indexOf('PASTE_') === 0) {
-      // No key yet: open the email app as before. No conversion is counted.
-      var body = 'Pest or service: ' + v('pest') + '\nSuburb or postcode: ' + v('suburb') + '\nName: ' + v('name') +
-        '\nPhone: ' + v('phone') + '\nEmail: ' + v('email') + '\n\nWhat have you noticed?\n' + v('notes');
-      status.textContent = 'Your email app should open with your enquiry ready. Press send there to complete it. If nothing opens, email info@pestbuddy.com.au directly.';
-      window.location.href = 'mailto:info@pestbuddy.com.au?subject=' + encodeURIComponent('Quote request from website') + '&body=' + encodeURIComponent(body);
-      return;
-    }
     var fields = {
-      access_key: FORM_KEY,
-      subject: 'Quote request from the Pest Buddy website',
-      from_name: 'Pest Buddy website',
+      _subject: 'New quote request from Pest Buddy', _template: 'table', _captcha: 'false',
       service: v('pest'), suburb: v('suburb'), name: v('name'), phone: v('phone'), page: location.pathname
     };
-    if (v('email')) { fields.email = v('email'); }
+    if (v('email')) { fields.email = v('email'); fields._replyto = v('email'); }
     if (v('notes')) { fields.notes = v('notes'); }
     sending = true;
     if (button) { button.disabled = true; }
     status.textContent = 'Sending your enquiry...';
-    fetch('https://api.web3forms.com/submit', {
+    fetch('https://formsubmit.co/ajax/' + TO, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(fields)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok || j.success === false) { throw new Error('send failed'); }
+        if (!r.ok || String(j.success) !== 'true') { throw new Error('send failed'); }
       });
     }).then(function () {
       window.dataLayer = window.dataLayer || [];
@@ -756,7 +748,7 @@ h2{margin-bottom:8px}
       form.reset();
       status.textContent = 'Thanks, your enquiry has been sent. We will reply with your written quote, usually within business hours.';
     }).catch(function () {
-      status.textContent = 'We could not send your enquiry. Please email info@pestbuddy.com.au directly.';
+      status.textContent = 'We could not send your enquiry. Please email ' + MAIL + ' directly.';
     }).then(function () {
       sending = false;
       if (button) { button.disabled = false; }
@@ -785,5 +777,6 @@ document.addEventListener('click',function(e){
 <script>
 (function(){var m=document.querySelector('main');if(!m)return;var S=[].slice.call(m.children).filter(function(e){return e.tagName==='SECTION'});if(!S.length)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var st=S.map(function(){return{en:0,rc:0}}),vh=innerHeight,run=false,last=0;function clamp(t){return t<0?0:t>1?1:t}function smooth(t){t=clamp(t);return t*t*(3-2*t)}function fit(){vh=innerHeight;S.forEach(function(s){var h=s.offsetHeight;s.classList.add('fits');s.style.top=(h<=vh?0:vh-h)+'px'})}function frame(now){var dt=last?Math.min((now-last)/1000,.05):.016;last=now;var k=1-Math.exp(-dt*12);var tops=S.map(function(s){return s.getBoundingClientRect().top});var busy=false;S.forEach(function(s,i){var t=st[i];var ten=i===0?1:smooth((vh-tops[i])/vh);var trc=i+1<S.length?smooth((vh-tops[i+1])/vh):0;t.en+=(ten-t.en)*k;t.rc+=(trc-t.rc)*k;if(Math.abs(ten-t.en)>.0005||Math.abs(trc-t.rc)>.0005)busy=true;var e=1-t.en,r=t.rc;s.style.transform='perspective(1600px) translate3d(0,'+Math.round(e*vh*.06)+'px,'+Math.round(-r*160)+'px) scale('+(1-r*.04).toFixed(3)+')'});if(busy)requestAnimationFrame(frame);else{run=false;last=0}}function kick(){if(!run){run=true;last=0;requestAnimationFrame(frame)}}addEventListener('scroll',kick,{passive:true});addEventListener('resize',function(){vh=innerHeight;fit();kick()});fit();kick()})();
 </script>
+<script src="em.js"></script>
 </body>
 </html>
